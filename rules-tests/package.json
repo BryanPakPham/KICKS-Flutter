@@ -1,0 +1,12 @@
+{
+  "name": "kicks-rules-tests",
+  "private": true,
+  "description": "Kiểm thử Firestore Security Rules bằng Firebase Emulator",
+  "scripts": {
+    "test": "firebase emulators:exec --only firestore --project demo-kicks \"node --test firestore.rules.test.mjs\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^3.0.4",
+    "firebase": "^10.14.0"
+  }
+}

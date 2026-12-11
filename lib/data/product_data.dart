@@ -7,9 +7,9 @@ final List<String> productCategories = [
   'Tất cả giày',
   'Giày nam',
   'Giày nữ',
-  'Running',
+  'Giày chạy bộ',
   'Jordan',
-  'Lifestyle',
+  'Giày thời trang',
   'Giày trẻ em',
 ];
 
@@ -23,7 +23,7 @@ final List<Product> productList = [
     slug: 'jordan-1-low-alt-kids',
     price: 1800000,
     description: 'Jordan 1 Low Alt được thiết kế dành cho trẻ em.',
-    categories: ['Tất cả giày', 'Giày trẻ em', 'Jordan', 'Phong cách thường ngày'],
+    categories: ['Tất cả giày', 'Giày trẻ em', 'Jordan', 'Giày thời trang'],
     colors: [
       ProductColor(
         name: 'Trắng',
@@ -54,7 +54,7 @@ final List<Product> productList = [
     slug: 'air-jordan-1-mid-kids',
     price: 2200000,
     description: 'Thiết kế Air Jordan 1 Mid cổ điển dành cho trẻ em.',
-    categories: ['Tất cả giày', 'Giày trẻ em', 'Jordan', 'Phong cách thường ngày'],
+    categories: ['Tất cả giày', 'Giày trẻ em', 'Jordan', 'Giày thời trang'],
     colors: [
       ProductColor(
         name: 'Trắng',
@@ -85,7 +85,7 @@ final List<Product> productList = [
     slug: 'nike-air-force-1-07',
     price: 2929000,
     description: 'Mẫu Nike Air Force 1 cổ điển với phong cách vượt thời gian.',
-    categories: ['Tất cả giày', 'Giày nam', 'Phong cách thường ngày'],
+    categories: ['Tất cả giày', 'Giày nam', 'Giày thời trang'],
     colors: [
       ProductColor(
         name: 'Trắng',
@@ -116,7 +116,7 @@ final List<Product> productList = [
     slug: 'nike-air-force-1-07-essential',
     price: 2929000,
     description: 'Mẫu giày thể thao nữ thời trang, phù hợp sử dụng hằng ngày.',
-    categories: ['Tất cả giày', 'Giày nữ', 'Phong cách thường ngày'],
+    categories: ['Tất cả giày', 'Giày nữ', 'Giày thời trang'],
     colors: [
       ProductColor(
         name: 'Trắng',
@@ -147,7 +147,7 @@ final List<Product> productList = [
     slug: 'nike-air-max-90',
     price: 3699000,
     description: 'Công nghệ đệm Air Max đặc trưng cùng thiết kế cổ điển.',
-    categories: ['Tất cả giày', 'Giày nam', 'Phong cách thường ngày'],
+    categories: ['Tất cả giày', 'Giày nam', 'Giày thời trang'],
     colors: [
       ProductColor(
         name: 'Trắng',
@@ -178,7 +178,7 @@ final List<Product> productList = [
     slug: 'nike-air-max-muse',
     price: 4199000,
     description: 'Thiết kế Air Max hiện đại, phù hợp sử dụng hằng ngày.',
-    categories: ['Tất cả giày', 'Giày nữ', 'Phong cách thường ngày'],
+    categories: ['Tất cả giày', 'Giày nữ', 'Giày thời trang'],
     colors: [
       ProductColor(
         name: 'Trắng',
@@ -209,7 +209,7 @@ final List<Product> productList = [
     slug: 'nike-cortez-se',
     price: 2499000,
     description: 'Mẫu giày Nike mang cảm hứng thiết kế chạy bộ cổ điển.',
-    categories: ['Tất cả giày', 'Giày nữ', 'Phong cách thường ngày'],
+    categories: ['Tất cả giày', 'Giày nữ', 'Giày thời trang'],
     colors: [
       ProductColor(
         name: 'Trắng',
@@ -240,7 +240,7 @@ final List<Product> productList = [
     slug: 'nike-p-6000',
     price: 2799000,
     description: 'Mẫu giày mang phong cách cổ điển với lớp đệm êm ái.',
-    categories: ['Tất cả giày', 'Giày nam', 'Phong cách thường ngày'],
+    categories: ['Tất cả giày', 'Giày nam', 'Giày thời trang'],
     colors: [
       ProductColor(
         name: 'Trắng',
@@ -271,7 +271,7 @@ final List<Product> productList = [
     slug: 'nike-pegasus-42',
     price: 3699000,
     description: 'Lớp đệm đàn hồi, phù hợp cho việc chạy bộ hằng ngày.',
-    categories: ['Tất cả giày', 'Giày nam', 'Chạy bộ'],
+    categories: ['Tất cả giày', 'Giày nam', 'Giày chạy bộ'],
     colors: [
       ProductColor(
         name: 'Trắng',
@@ -302,7 +302,7 @@ final List<Product> productList = [
     slug: 'nike-shox-nz',
     price: 3299000,
     description: 'Công nghệ đệm Nike Shox nổi bật cùng thiết kế thể thao.',
-    categories: ['Tất cả giày', 'Giày nam', 'Phong cách thường ngày'],
+    categories: ['Tất cả giày', 'Giày nam', 'Giày thời trang'],
     colors: [
       ProductColor(
         name: 'Trắng',
@@ -333,7 +333,7 @@ final List<Product> productList = [
     slug: 'nike-v5-rnr-kids',
     price: 1599000,
     description: 'Giày thể thao êm ái, phù hợp sử dụng hằng ngày cho trẻ em.',
-    categories: ['Tất cả giày', 'Giày trẻ em', 'Phong cách thường ngày'],
+    categories: ['Tất cả giày', 'Giày trẻ em', 'Giày thời trang'],
     colors: [
       ProductColor(
         name: 'Trắng',
@@ -364,7 +364,7 @@ final List<Product> productList = [
     slug: 'nike-v5-rnr-premium',
     price: 2299000,
     description: 'Giày thể thao cao cấp với thiết kế hiện đại, phù hợp sử dụng hằng ngày.',
-    categories: ['Tất cả giày', 'Giày nữ', 'Phong cách thường ngày'],
+    categories: ['Tất cả giày', 'Giày nữ', 'Giày thời trang'],
     colors: [
       ProductColor(
         name: 'Trắng',
@@ -395,7 +395,7 @@ final List<Product> productList = [
     slug: 'nike-vomero-18',
     price: 4299000,
     description: 'Lớp đệm tối đa mang lại trải nghiệm chạy bộ thoải mái.',
-    categories: ['Tất cả giày', 'Giày nam', 'Chạy bộ'],
+    categories: ['Tất cả giày', 'Giày nam', 'Giày chạy bộ'],
     colors: [
       ProductColor(
         name: 'Trắng',

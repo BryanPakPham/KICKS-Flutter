@@ -1,0 +1,149 @@
+=====================================================================
+KICKS - DANH SÁCH TẤT CẢ CẬP NHẬT PHÍA FIREBASE
+Bạn phải tự thực hiện các mục này trên Firebase Console / Firebase CLI.
+(Source code mình đã sửa xong, nhưng KHÔNG thể tự đăng nhập vào Firebase
+của bạn để triển khai thay bạn.)
+Project mặc định trong source: kicks-flutter-dev  (file .firebaserc)
+=====================================================================
+
+THỨ TỰ THỰC HIỆN BẮT BUỘC
+  1) Nâng gói Blaze            (mục A)
+  2) Bật Email/Password        (mục B)
+  3) Deploy Rules + Indexes    (mục C)
+  4) Deploy Cloud Functions    (mục D)
+  5) Tải service account       (mục G)
+  6) Chạy migrate -> seed      (mục E)
+  7) Tạo Super Admin           (mục F)
+  8) Chạy Customer App / Admin Web
+  !! Cài bản Customer App MỚI trước khi (hoặc cùng lúc) deploy Rules mới:
+     Rules mới cấm client ghi đơn hàng. Bản app cũ đặt hàng sẽ báo lỗi.
+
+---------------------------------------------------------------------
+A. GÓI THANH TOÁN
+---------------------------------------------------------------------
+[ ] Nâng project lên gói Blaze (trả theo mức dùng).
+    Lý do: Cloud Functions chỉ deploy được trên Blaze.
+    Có hạn mức miễn phí hàng tháng; với dự án học tập thường ~0đ.
+    Nên đặt cảnh báo ngân sách: Console > Usage and billing > Budgets.
+
+---------------------------------------------------------------------
+B. AUTHENTICATION
+---------------------------------------------------------------------
+[ ] Build > Authentication > Sign-in method: bật "Email/Password" (nếu chưa).
+[ ] KHÔNG cần tạo tài khoản admin thủ công. Admin / Super Admin chỉ được
+    tạo bằng Custom Claims (mục D, F). Không có đăng ký Admin công khai.
+Custom Claims dùng:
+    role   = "admin" | "super_admin"   (không có claim = customer)
+    active = true | false              (false = tạm khóa quyền quản trị)
+
+---------------------------------------------------------------------
+C. FIRESTORE - RULES VÀ INDEXES
+---------------------------------------------------------------------
+[ ] Thay toàn bộ Rules bằng file:   firestore.rules
+      firebase deploy --only firestore:rules
+    (hoặc dán nội dung file vào Firestore > Rules > Publish)
+    Thay đổi hành vi so với Rules cũ của bạn:
+      - Customer KHÔNG còn ghi được: orders, products, coupons, variants.
+      - Customer không tự sửa được role/isActive trong users/{uid}.
+      - Admin/Super Admin đọc được toàn bộ đơn hàng (collectionGroup).
+      - audit_logs chỉ Super Admin đọc; không ai ghi từ client.
+      - cart/addresses/wishlist: vẫn chỉ chủ tài khoản (cart được sửa/xóa).
+[ ] Deploy Indexes:   firestore.indexes.json
+      firebase deploy --only firestore:indexes
+    Nội dung: bật chỉ mục COLLECTION_GROUP cho orders.createdAt
+    (Admin Web sắp xếp đơn của mọi khách theo ngày).
+    Index cần vài phút để build xong. Trong lúc chờ, trang Đơn hàng
+    của Admin Web có thể báo lỗi index.
+
+---------------------------------------------------------------------
+D. CLOUD FUNCTIONS (thư mục functions/, Node 22, vùng us-central1)
+---------------------------------------------------------------------
+[ ] cd functions && npm install && npm run build
+[ ] firebase deploy --only functions
+Các hàm sẽ được tạo (callable):
+    createOrder        Khách đặt hàng: tính giá, kiểm tra + trừ kho, chống trùng
+    cancelOrder        Hủy đơn (khách theo điều kiện / admin), hoàn kho đúng 1 lần
+    updateOrderStatus  Admin chuyển trạng thái theo luồng hợp lệ
+    updateInventory    Admin chỉnh tồn kho (đặt số hoặc +/-)
+    upsertProduct      Admin thêm/sửa/ẩn sản phẩm + biến thể + tồn kho ban đầu
+    upsertCategory     Admin thêm / đổi tên danh mục
+    deleteCategory     Admin xóa danh mục (chỉ khi không còn sản phẩm dùng)
+    upsertCoupon       Admin tạo/sửa/khóa mã giảm giá
+    lookupUserByEmail  Super Admin tra cứu tài khoản theo email
+    grantAdmin         Super Admin cấp quyền Admin
+    revokeAdmin        Super Admin thu hồi quyền Admin
+    setStaffActive     Super Admin tạm khóa / mở khóa Admin
+GHI CHÚ: "initializeSuperAdmin" và "restoreInventory" KHÔNG phải hàm riêng:
+    - initializeSuperAdmin là script chạy tay (scripts/create-super-admin.js)
+      để không ai gọi được từ internet.
+    - Hoàn kho nằm trong cancelOrder / updateOrderStatus(cancelled).
+Nếu đổi vùng (region) hàm, phải đổi cả bên Flutter (FirebaseFunctions.instanceFor).
+
+---------------------------------------------------------------------
+E. DỮ LIỆU FIRESTORE - COLLECTION MỚI / TRƯỜNG MỚI
+---------------------------------------------------------------------
+Do script tạo (không tạo tay):
+  products/{id}                 13 sản phẩm hiện có (id = 1..13, trùng id cũ)
+    products/{id}/variants/{màu_size}   tồn kho theo màu + size (mặc định 20)
+  categories/{slug}             7 danh mục (All Shoes, Men Shoes, ...)
+  coupons/{CODE}                KICKS10, WELCOME50, FREESHIP
+  meta/counters                 bộ đếm id sản phẩm (Admin Web thêm sản phẩm)
+  audit_logs/{auto}             nhật ký quản trị (Functions ghi)
+Trường mới trên dữ liệu cũ (migrate-legacy.js, KHÔNG xóa/ghi đè dữ liệu cũ):
+  users/{uid}      + role="customer", isActive=true (nếu chưa có)
+                   + tạo hồ sơ cho tài khoản Auth chưa có hồ sơ
+  users/{uid}/orders/*  + userId, customerEmail   (đơn cũ giữ nguyên vị trí)
+Đơn MỚI (createOrder) có thêm: userId, customerEmail, requestId,
+  stockDeducted, stockRestored, cancelledBy.
+Đơn cũ không có stockDeducted => khi hủy KHÔNG hoàn kho (vì chưa từng trừ).
+Giỏ hàng / wishlist / địa chỉ cũ: KHÔNG thay đổi.
+
+---------------------------------------------------------------------
+F. SUPER ADMIN ĐẦU TIÊN
+---------------------------------------------------------------------
+[ ] Đăng ký 1 tài khoản bằng app Customer (hoặc dùng --password để script tạo).
+[ ] cd scripts && node create-super-admin.js --email ban@example.com
+[ ] Đăng xuất / đăng nhập lại Admin Web để nhận quyền.
+Sau đó Super Admin cấp Admin cho người khác ở trang "Nhân sự".
+
+---------------------------------------------------------------------
+G. SERVICE ACCOUNT (chỉ cho các script)
+---------------------------------------------------------------------
+[ ] Project settings > Service accounts > Generate new private key.
+[ ] Lưu file NGOÀI thư mục source, đặt biến môi trường:
+      Windows PowerShell:  $env:GOOGLE_APPLICATION_CREDENTIALS="D:\keys\kicks.json"
+      macOS/Linux:         export GOOGLE_APPLICATION_CREDENTIALS=/path/kicks.json
+[ ] TUYỆT ĐỐI không commit, không đưa vào Flutter app / Admin Web.
+
+---------------------------------------------------------------------
+H. HOSTING (TÙY CHỌN - đưa Admin Web lên mạng)
+---------------------------------------------------------------------
+[ ] cd admin && flutter build web
+[ ] firebase deploy --only hosting     (public = admin/build/web, đã cấu hình)
+    Domain *.web.app / *.firebaseapp.com được tự thêm vào Authorized domains.
+
+---------------------------------------------------------------------
+I. CÁC THAY ĐỔI SOURCE CÓ ẢNH HƯỞNG TỚI FIREBASE
+---------------------------------------------------------------------
+- Customer App thêm gói cloud_functions (pubspec.yaml) -> chạy flutter pub get.
+- Customer App đọc sản phẩm / danh mục / mã giảm giá từ Firestore.
+  Chưa chạy seed thì Home sẽ trống.
+- Đặt hàng và hủy đơn đi qua Cloud Functions (cần deploy mục D).
+- Admin Web dùng lại cấu hình Firebase Web trong lib/firebase_options.dart.
+
+---------------------------------------------------------------------
+J. HOÀN TÁC (nếu cần quay lại bản cũ)
+---------------------------------------------------------------------
+- Bản ZIP gốc nguyên vẹn: KICKS-Flutter-ORIGINAL-before-rbac.zip (file ZIP gốc đi kèm bản giao)
+- Dữ liệu cũ không bị xóa. Muốn quay lại hoàn toàn: dùng ZIP gốc + dán lại
+  Rules cũ của bạn (Firestore > Rules > xem lịch sử phiên bản để khôi phục).
+- Collection mới (products, categories, coupons, meta, audit_logs) có thể
+  để nguyên, bản app cũ không dùng tới.
+
+---------------------------------------------------------------------
+K. CHẠY BẰNG EMULATOR (KHÔNG ĐỘNG TỚI FIREBASE THẬT)
+---------------------------------------------------------------------
+Nếu chạy theo docs/HUONG_DAN_05_CHAY_BANG_EMULATOR.md thì BỎ QUA toàn bộ
+mục A -> H ở trên: không cần Blaze, không deploy, không service account,
+không firebase login. Mọi dữ liệu nằm trên máy (thư mục emulator-data).
+App chỉ trỏ emulator khi chạy với cờ:  --dart-define=USE_EMULATOR=true

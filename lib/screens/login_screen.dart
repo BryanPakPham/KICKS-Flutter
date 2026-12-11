@@ -175,7 +175,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                   // EMAIL
                   const Text(
-                    'Địa chỉ email',
+                    'Email',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -295,7 +295,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 24),
 
                   const Text(
-                    'KICKS - TỰ TIN THỂ HIỆN PHONG CÁCH',
+                    'KICKS - BƯỚC VÀO PHONG CÁCH CỦA BẠN',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 11,

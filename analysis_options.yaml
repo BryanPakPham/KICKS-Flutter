@@ -15,6 +15,7 @@ analyzer:
     - android/**
     - web/**
     - windows/**
+    - backup_before_spark_orders/**
 
 linter:
   # The lint rules applied to this project can be customized in the

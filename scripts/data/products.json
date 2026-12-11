@@ -1,0 +1,717 @@
+[
+  {
+    "id": 1,
+    "productCode": "AJ1LOWALT-K",
+    "name": "Jordan 1 Low Alt Kids",
+    "slug": "jordan-1-low-alt-kids",
+    "brand": "Jordan",
+    "price": 1800000,
+    "description": "Jordan 1 Low Alt thiết kế dành riêng cho trẻ em.",
+    "categories": [
+      "All Shoes",
+      "Kids Shoes",
+      "Jordan",
+      "Lifestyle"
+    ],
+    "colors": [
+      {
+        "name": "White",
+        "sideImage": "assets/images/products/AJ1LOWALT-K/white_side.jpg",
+        "topImage": "assets/images/products/AJ1LOWALT-K/white_top.jpg",
+        "sizes": [
+          "29",
+          "30",
+          "31",
+          "32",
+          "33",
+          "34"
+        ]
+      },
+      {
+        "name": "Black",
+        "sideImage": "assets/images/products/AJ1LOWALT-K/black_side.jpg",
+        "topImage": "assets/images/products/AJ1LOWALT-K/black_top.jpg",
+        "sizes": [
+          "29",
+          "30",
+          "31",
+          "32",
+          "33",
+          "34"
+        ]
+      },
+      {
+        "name": "Red",
+        "sideImage": "assets/images/products/AJ1LOWALT-K/red_side.jpg",
+        "topImage": "assets/images/products/AJ1LOWALT-K/red_top.jpg",
+        "sizes": [
+          "29",
+          "30",
+          "31",
+          "32",
+          "33",
+          "34"
+        ]
+      }
+    ],
+    "isActive": true
+  },
+  {
+    "id": 2,
+    "productCode": "AJ1MID-K",
+    "name": "Air Jordan 1 Mid Kids",
+    "slug": "air-jordan-1-mid-kids",
+    "brand": "Jordan",
+    "price": 2200000,
+    "description": "Air Jordan 1 Mid kinh điển dành cho trẻ em.",
+    "categories": [
+      "All Shoes",
+      "Kids Shoes",
+      "Jordan",
+      "Lifestyle"
+    ],
+    "colors": [
+      {
+        "name": "White",
+        "sideImage": "assets/images/products/AJ1MID-K/white_side.jpg",
+        "topImage": "assets/images/products/AJ1MID-K/white_top.jpg",
+        "sizes": [
+          "28",
+          "29",
+          "30",
+          "31",
+          "32"
+        ]
+      },
+      {
+        "name": "Black",
+        "sideImage": "assets/images/products/AJ1MID-K/black_side.jpg",
+        "topImage": "assets/images/products/AJ1MID-K/black_top.jpg",
+        "sizes": [
+          "28",
+          "29",
+          "30",
+          "31",
+          "32"
+        ]
+      },
+      {
+        "name": "Red",
+        "sideImage": "assets/images/products/AJ1MID-K/red_side.jpg",
+        "topImage": "assets/images/products/AJ1MID-K/red_top.jpg",
+        "sizes": [
+          "28",
+          "29",
+          "30",
+          "31",
+          "32"
+        ]
+      }
+    ],
+    "isActive": true
+  },
+  {
+    "id": 3,
+    "productCode": "NK-AF107-M",
+    "name": "Nike Air Force 1 '07",
+    "slug": "nike-air-force-1-07",
+    "brand": "Nike",
+    "price": 2929000,
+    "description": "Nike Air Force 1 huyền thoại với phong cách vượt thời gian.",
+    "categories": [
+      "All Shoes",
+      "Men Shoes",
+      "Lifestyle"
+    ],
+    "colors": [
+      {
+        "name": "White",
+        "sideImage": "assets/images/products/NK-AF107-M/white_side.jpg",
+        "topImage": "assets/images/products/NK-AF107-M/white_top.jpg",
+        "sizes": [
+          "39",
+          "40",
+          "41",
+          "42",
+          "43",
+          "44"
+        ]
+      },
+      {
+        "name": "Black",
+        "sideImage": "assets/images/products/NK-AF107-M/black_side.jpg",
+        "topImage": "assets/images/products/NK-AF107-M/black_top.jpg",
+        "sizes": [
+          "39",
+          "40",
+          "41",
+          "42",
+          "43",
+          "44"
+        ]
+      },
+      {
+        "name": "Grey",
+        "sideImage": "assets/images/products/NK-AF107-M/grey_side.jpg",
+        "topImage": "assets/images/products/NK-AF107-M/grey_top.jpg",
+        "sizes": [
+          "39",
+          "40",
+          "41",
+          "42",
+          "43",
+          "44"
+        ]
+      }
+    ],
+    "isActive": true
+  },
+  {
+    "id": 4,
+    "productCode": "NK-AF1ESS-W",
+    "name": "Nike Air Force 1 '07 Essential",
+    "slug": "nike-air-force-1-07-essential",
+    "brand": "Nike",
+    "price": 2929000,
+    "description": "Mẫu sneaker thời trang dành cho nữ, phù hợp mang hằng ngày.",
+    "categories": [
+      "All Shoes",
+      "Women Shoes",
+      "Lifestyle"
+    ],
+    "colors": [
+      {
+        "name": "White",
+        "sideImage": "assets/images/products/NK-AF1ESS-W/white_side.jpg",
+        "topImage": "assets/images/products/NK-AF1ESS-W/white_top.jpg",
+        "sizes": [
+          "35",
+          "36",
+          "37",
+          "38",
+          "39"
+        ]
+      },
+      {
+        "name": "Black",
+        "sideImage": "assets/images/products/NK-AF1ESS-W/black_side.jpg",
+        "topImage": "assets/images/products/NK-AF1ESS-W/black_top.jpg",
+        "sizes": [
+          "35",
+          "36",
+          "37",
+          "38",
+          "39"
+        ]
+      },
+      {
+        "name": "Pink",
+        "sideImage": "assets/images/products/NK-AF1ESS-W/pink_side.jpg",
+        "topImage": "assets/images/products/NK-AF1ESS-W/pink_top.jpg",
+        "sizes": [
+          "35",
+          "36",
+          "37",
+          "38",
+          "39"
+        ]
+      }
+    ],
+    "isActive": true
+  },
+  {
+    "id": 5,
+    "productCode": "NK-AM90-M",
+    "name": "Nike Air Max 90",
+    "slug": "nike-air-max-90",
+    "brand": "Nike",
+    "price": 3699000,
+    "description": "Lớp đệm Air Max đặc trưng cùng thiết kế cổ điển.",
+    "categories": [
+      "All Shoes",
+      "Men Shoes",
+      "Lifestyle"
+    ],
+    "colors": [
+      {
+        "name": "White",
+        "sideImage": "assets/images/products/NK-AM90-M/white_side.jpg",
+        "topImage": "assets/images/products/NK-AM90-M/white_top.jpg",
+        "sizes": [
+          "39",
+          "40",
+          "41",
+          "42",
+          "43",
+          "44"
+        ]
+      },
+      {
+        "name": "Black",
+        "sideImage": "assets/images/products/NK-AM90-M/black_side.jpg",
+        "topImage": "assets/images/products/NK-AM90-M/black_top.jpg",
+        "sizes": [
+          "39",
+          "40",
+          "41",
+          "42",
+          "43",
+          "44"
+        ]
+      },
+      {
+        "name": "Grey",
+        "sideImage": "assets/images/products/NK-AM90-M/grey_side.jpg",
+        "topImage": "assets/images/products/NK-AM90-M/grey_top.jpg",
+        "sizes": [
+          "39",
+          "40",
+          "41",
+          "42",
+          "43",
+          "44"
+        ]
+      }
+    ],
+    "isActive": true
+  },
+  {
+    "id": 6,
+    "productCode": "NK-AMMUSE-W",
+    "name": "Nike Air Max Muse",
+    "slug": "nike-air-max-muse",
+    "brand": "Nike",
+    "price": 4199000,
+    "description": "Thiết kế Air Max hiện đại, phù hợp mang hằng ngày.",
+    "categories": [
+      "All Shoes",
+      "Women Shoes",
+      "Lifestyle"
+    ],
+    "colors": [
+      {
+        "name": "White",
+        "sideImage": "assets/images/products/NK-AMMUSE-W/white_side.jpg",
+        "topImage": "assets/images/products/NK-AMMUSE-W/white_top.jpg",
+        "sizes": [
+          "35",
+          "36",
+          "37",
+          "38",
+          "39"
+        ]
+      },
+      {
+        "name": "Black",
+        "sideImage": "assets/images/products/NK-AMMUSE-W/black_side.jpg",
+        "topImage": "assets/images/products/NK-AMMUSE-W/black_top.jpg",
+        "sizes": [
+          "35",
+          "36",
+          "37",
+          "38",
+          "39"
+        ]
+      },
+      {
+        "name": "Pink",
+        "sideImage": "assets/images/products/NK-AMMUSE-W/pink_side.jpg",
+        "topImage": "assets/images/products/NK-AMMUSE-W/pink_top.jpg",
+        "sizes": [
+          "35",
+          "36",
+          "37",
+          "38",
+          "39"
+        ]
+      }
+    ],
+    "isActive": true
+  },
+  {
+    "id": 7,
+    "productCode": "NK-CORTEZSE-W",
+    "name": "Nike Cortez SE",
+    "slug": "nike-cortez-se",
+    "brand": "Nike",
+    "price": 2499000,
+    "description": "Mẫu sneaker retro lấy cảm hứng từ giày chạy bộ của Nike.",
+    "categories": [
+      "All Shoes",
+      "Women Shoes",
+      "Lifestyle"
+    ],
+    "colors": [
+      {
+        "name": "White",
+        "sideImage": "assets/images/products/NK-CORTEZSE-W/white_side.jpg",
+        "topImage": "assets/images/products/NK-CORTEZSE-W/white_top.jpg",
+        "sizes": [
+          "35",
+          "36",
+          "37",
+          "38",
+          "39"
+        ]
+      },
+      {
+        "name": "Black",
+        "sideImage": "assets/images/products/NK-CORTEZSE-W/black_side.jpg",
+        "topImage": "assets/images/products/NK-CORTEZSE-W/black_top.jpg",
+        "sizes": [
+          "35",
+          "36",
+          "37",
+          "38",
+          "39"
+        ]
+      },
+      {
+        "name": "Pink",
+        "sideImage": "assets/images/products/NK-CORTEZSE-W/pink_side.jpg",
+        "topImage": "assets/images/products/NK-CORTEZSE-W/pink_top.jpg",
+        "sizes": [
+          "35",
+          "36",
+          "37",
+          "38",
+          "39"
+        ]
+      }
+    ],
+    "isActive": true
+  },
+  {
+    "id": 8,
+    "productCode": "NK-P6000-M",
+    "name": "Nike P-6000",
+    "slug": "nike-p-6000",
+    "brand": "Nike",
+    "price": 2799000,
+    "description": "Mẫu sneaker phong cách retro với lớp đệm êm ái.",
+    "categories": [
+      "All Shoes",
+      "Men Shoes",
+      "Lifestyle"
+    ],
+    "colors": [
+      {
+        "name": "White",
+        "sideImage": "assets/images/products/NK-P6000-M/white_side.jpg",
+        "topImage": "assets/images/products/NK-P6000-M/white_top.jpg",
+        "sizes": [
+          "39",
+          "40",
+          "41",
+          "42",
+          "43",
+          "44"
+        ]
+      },
+      {
+        "name": "Black",
+        "sideImage": "assets/images/products/NK-P6000-M/black_side.jpg",
+        "topImage": "assets/images/products/NK-P6000-M/black_top.jpg",
+        "sizes": [
+          "39",
+          "40",
+          "41",
+          "42",
+          "43",
+          "44"
+        ]
+      },
+      {
+        "name": "Grey",
+        "sideImage": "assets/images/products/NK-P6000-M/grey_side.jpg",
+        "topImage": "assets/images/products/NK-P6000-M/grey_top.jpg",
+        "sizes": [
+          "39",
+          "40",
+          "41",
+          "42",
+          "43",
+          "44"
+        ]
+      }
+    ],
+    "isActive": true
+  },
+  {
+    "id": 9,
+    "productCode": "NK-PEG42-M",
+    "name": "Nike Pegasus 42",
+    "slug": "nike-pegasus-42",
+    "brand": "Nike",
+    "price": 3699000,
+    "description": "Lớp đệm phản hồi tốt cho việc chạy bộ hằng ngày.",
+    "categories": [
+      "All Shoes",
+      "Men Shoes",
+      "Running"
+    ],
+    "colors": [
+      {
+        "name": "White",
+        "sideImage": "assets/images/products/NK-PEG42-M/whte_side.jpg",
+        "topImage": "assets/images/products/NK-PEG42-M/white_top.jpg",
+        "sizes": [
+          "39",
+          "40",
+          "41",
+          "42",
+          "43",
+          "44"
+        ]
+      },
+      {
+        "name": "Black",
+        "sideImage": "assets/images/products/NK-PEG42-M/black_side.jpg",
+        "topImage": "assets/images/products/NK-PEG42-M/black_top.jpg",
+        "sizes": [
+          "39",
+          "40",
+          "41",
+          "42",
+          "43",
+          "44"
+        ]
+      },
+      {
+        "name": "Blue",
+        "sideImage": "assets/images/products/NK-PEG42-M/blue_side.jpg",
+        "topImage": "assets/images/products/NK-PEG42-M/blue_top.jpg",
+        "sizes": [
+          "39",
+          "40",
+          "41",
+          "42",
+          "43",
+          "44"
+        ]
+      }
+    ],
+    "isActive": true
+  },
+  {
+    "id": 10,
+    "productCode": "NK-SHOXNZ-M",
+    "name": "Nike Shox NZ",
+    "slug": "nike-shox-nz",
+    "brand": "Nike",
+    "price": 3299000,
+    "description": "Công nghệ đệm Nike Shox đặc trưng cùng thiết kế thể thao.",
+    "categories": [
+      "All Shoes",
+      "Men Shoes",
+      "Lifestyle"
+    ],
+    "colors": [
+      {
+        "name": "White",
+        "sideImage": "assets/images/products/NK-SHOXNZ-M/white_side.jpg",
+        "topImage": "assets/images/products/NK-SHOXNZ-M/white_top.jpg",
+        "sizes": [
+          "39",
+          "40",
+          "41",
+          "42",
+          "43",
+          "44"
+        ]
+      },
+      {
+        "name": "Black",
+        "sideImage": "assets/images/products/NK-SHOXNZ-M/black_side.jpg",
+        "topImage": "assets/images/products/NK-SHOXNZ-M/black_top.jpg",
+        "sizes": [
+          "39",
+          "40",
+          "41",
+          "42",
+          "43",
+          "44"
+        ]
+      },
+      {
+        "name": "Grey",
+        "sideImage": "assets/images/products/NK-SHOXNZ-M/grey_side.jpg",
+        "topImage": "assets/images/products/NK-SHOXNZ-M/grey_top.jpg",
+        "sizes": [
+          "39",
+          "40",
+          "41",
+          "42",
+          "43",
+          "44"
+        ]
+      }
+    ],
+    "isActive": true
+  },
+  {
+    "id": 11,
+    "productCode": "NK-V5RNR-K",
+    "name": "Nike V5 RNR Kids",
+    "slug": "nike-v5-rnr-kids",
+    "brand": "Nike",
+    "price": 1599000,
+    "description": "Giày sneaker thoải mái cho trẻ em, mang hằng ngày.",
+    "categories": [
+      "All Shoes",
+      "Kids Shoes",
+      "Lifestyle"
+    ],
+    "colors": [
+      {
+        "name": "White",
+        "sideImage": "assets/images/products/NK-V5RNR-K/white_side.jpg",
+        "topImage": "assets/images/products/NK-V5RNR-K/white_top.jpg",
+        "sizes": [
+          "28",
+          "29",
+          "30",
+          "31",
+          "32",
+          "33"
+        ]
+      },
+      {
+        "name": "Black",
+        "sideImage": "assets/images/products/NK-V5RNR-K/black_side.jpg",
+        "topImage": "assets/images/products/NK-V5RNR-K/black_top.jpg",
+        "sizes": [
+          "28",
+          "29",
+          "30",
+          "31",
+          "32",
+          "33"
+        ]
+      },
+      {
+        "name": "Blue",
+        "sideImage": "assets/images/products/NK-V5RNR-K/blue_side.jpg",
+        "topImage": "assets/images/products/NK-V5RNR-K/blue_top.jpg",
+        "sizes": [
+          "28",
+          "29",
+          "30",
+          "31",
+          "32",
+          "33"
+        ]
+      }
+    ],
+    "isActive": true
+  },
+  {
+    "id": 12,
+    "productCode": "NK-V5RNRPRE-W",
+    "name": "Nike V5 RNR Premium",
+    "slug": "nike-v5-rnr-premium",
+    "brand": "Nike",
+    "price": 2299000,
+    "description": "Giày sneaker cao cấp mang hằng ngày với thiết kế hiện đại.",
+    "categories": [
+      "All Shoes",
+      "Women Shoes",
+      "Lifestyle"
+    ],
+    "colors": [
+      {
+        "name": "White",
+        "sideImage": "assets/images/products/NK-V5RNRPRE-W/white_side.jpg",
+        "topImage": "assets/images/products/NK-V5RNRPRE-W/white_top.jpg",
+        "sizes": [
+          "35",
+          "36",
+          "37",
+          "38",
+          "39"
+        ]
+      },
+      {
+        "name": "Black",
+        "sideImage": "assets/images/products/NK-V5RNRPRE-W/black_side.jpg",
+        "topImage": "assets/images/products/NK-V5RNRPRE-W/black_top.jpg",
+        "sizes": [
+          "35",
+          "36",
+          "37",
+          "38",
+          "39"
+        ]
+      },
+      {
+        "name": "Pink",
+        "sideImage": "assets/images/products/NK-V5RNRPRE-W/pink_side.jpg",
+        "topImage": "assets/images/products/NK-V5RNRPRE-W/pink_top.jpg",
+        "sizes": [
+          "35",
+          "36",
+          "37",
+          "38",
+          "39"
+        ]
+      }
+    ],
+    "isActive": true
+  },
+  {
+    "id": 13,
+    "productCode": "NK-VOM18-M",
+    "name": "Nike Vomero 18",
+    "slug": "nike-vomero-18",
+    "brand": "Nike",
+    "price": 4299000,
+    "description": "Lớp đệm tối đa mang lại trải nghiệm chạy bộ êm ái.",
+    "categories": [
+      "All Shoes",
+      "Men Shoes",
+      "Running"
+    ],
+    "colors": [
+      {
+        "name": "White",
+        "sideImage": "assets/images/products/NK-VOM18-M/white_side.jpg",
+        "topImage": "assets/images/products/NK-VOM18-M/white_top.jpg",
+        "sizes": [
+          "39",
+          "40",
+          "41",
+          "42",
+          "43",
+          "44"
+        ]
+      },
+      {
+        "name": "Black",
+        "sideImage": "assets/images/products/NK-VOM18-M/black_side.jpg",
+        "topImage": "assets/images/products/NK-VOM18-M/black_top.jpg",
+        "sizes": [
+          "39",
+          "40",
+          "41",
+          "42",
+          "43",
+          "44"
+        ]
+      },
+      {
+        "name": "Blue",
+        "sideImage": "assets/images/products/NK-VOM18-M/blue_side.jpg",
+        "topImage": "assets/images/products/NK-VOM18-M/blue_top.jpg",
+        "sizes": [
+          "39",
+          "40",
+          "41",
+          "42",
+          "43",
+          "44"
+        ]
+      }
+    ],
+    "isActive": true
+  }
+]

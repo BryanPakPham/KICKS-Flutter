@@ -227,7 +227,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
                   // EMAIL - KHÔNG CHỈNH SỬA
                   const Text(
-                    'Địa chỉ email',
+                    'Email',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -240,7 +240,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     initialValue: widget.profile.email,
                     readOnly: true,
                     decoration: _inputDecoration(
-                      hint: 'Địa chỉ email',
+                      hint: 'Email',
                       icon: Icons.email_outlined,
                     ),
                   ),

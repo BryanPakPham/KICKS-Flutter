@@ -1,0 +1,26 @@
+name: kicks_admin
+description: "KICKS Admin Web - trang quản trị cho Admin và Super Admin."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Dùng CÙNG phiên bản Firebase với ứng dụng Customer
+  firebase_core: ^5.2.0
+  firebase_auth: ^7.1.0
+  cloud_firestore: ^7.2.0
+  # 'any': pub tự chọn bản tương thích với firebase_core
+  cloud_functions: any
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

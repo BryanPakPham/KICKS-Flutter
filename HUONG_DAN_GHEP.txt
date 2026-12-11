@@ -1,0 +1,11 @@
+KICKS - GHEP CUSTOMER MOI VAO KICKS-SPARK (11/12/2026)
+
+Goi nay chi chua 7 file Dart Customer co thay doi trong ZIP moi va 1 anh san pham.
+DA GIU NGUYEN: admin/, firestore.rules, functions/, firebase.json, lib/firebase_options.dart, android/, test/.
+Khong thay doi ket noi Firebase; ban Spark giu nguyen project ma nhom dang su dung.
+
+Ghi chu: ten danh muc hien thi tieng Viet (Giay chay bo / Giay thoi trang).
+Du lieu danh muc tinh trong product_data.dart duoc chinh de khop bo loc.
+
+Cach dung: chay lenh PowerShell duoc cung cap trong cau tra loi.
+KHONG can firebase deploy.

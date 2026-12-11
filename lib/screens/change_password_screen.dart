@@ -481,7 +481,7 @@ class _ChangePasswordScreenState
                   const SizedBox(height: 22),
 
                   const Text(
-                    'KICKS - TỰ TIN THỂ HIỆN PHONG CÁCH',
+                    'KICKS - BƯỚC VÀO PHONG CÁCH CỦA BẠN',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 11,

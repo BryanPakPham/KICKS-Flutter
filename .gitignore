@@ -49,3 +49,12 @@ app.*.map.json
 
 # Android generated build files
 /android/build/
+# Firebase Emulator
+emulator-data/
+*-debug.log
+/admin/build/
+/admin/.dart_tool/
+/admin/.flutter-plugins*
+/admin/.idea/
+/admin/.vscode/
+/backup_before_spark_orders/

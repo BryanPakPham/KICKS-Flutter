@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "186364340975",
-    "project_id": "kicks-flutter-dev",
-    "storage_bucket": "kicks-flutter-dev.firebasestorage.app"
+    "project_number": "895144718394",
+    "project_id": "kicks-flutter",
+    "storage_bucket": "kicks-flutter.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:186364340975:android:bdb4b5b8ead796a267c91a",
+        "mobilesdk_app_id": "1:895144718394:android:6ca53a60b0a6617d550503",
         "android_client_info": {
           "package_name": "com.example.nikestore"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyCFHbyhBxZC8cFNwL7HgoprJROpNogwM5w"
+          "current_key": "AIzaSyDMmPdoAvyTqn6IMO5JW2D7ItCUySaoLdw"
         }
       ],
       "services": {

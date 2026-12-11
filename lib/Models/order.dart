@@ -58,7 +58,7 @@ enum PaymentMethod {
   bankTransfer(
     'bank_transfer',
     'Chuyển khoản ngân hàng',
-    'Thanh toán qua ngân hàng trực tuyến (mô phỏng)',
+    'Thanh toán qua Internet Banking (mô phỏng)',
     Icons.account_balance_outlined,
   ),
   eWallet(

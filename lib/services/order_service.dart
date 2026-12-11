@@ -1,115 +1,220 @@
+
+import 'dart:math';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../Models/address.dart';
 import '../Models/cart_item.dart';
 import '../Models/coupon.dart';
 import '../Models/order.dart';
-import '../utils/pricing.dart';
-
-// Bật nút "giả lập cập nhật trạng thái" trong màn hình chi tiết đơn.
-// App chưa có trang quản trị nên dùng để demo luồng trạng thái.
-// Đặt thành false khi nộp bản cuối / triển khai thật.
-const bool kEnableDemoOrderControls = true;
 
 class OrderService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final FirebaseFunctions _functions = FirebaseFunctions.instance;
 
-  DocumentReference<Map<String, dynamic>> get _userDoc {
+  CollectionReference<Map<String, dynamic>> get _orders {
     final user = _auth.currentUser;
 
     if (user == null) {
-      throw StateError('Vui lòng đăng nhập để xem đơn hàng');
+      throw StateError('Vui lòng đăng nhập để xem đơn hàng.');
     }
 
-    return _firestore.collection('users').doc(user.uid);
+    return _firestore.collection('users').doc(user.uid).collection('orders');
   }
 
-  CollectionReference<Map<String, dynamic>> get _orders =>
-      _userDoc.collection('orders');
-
-  // Tạo mã đơn dạng KS240115-4821
-  String _generateCode(DateTime now) {
-    String two(int n) => n.toString().padLeft(2, '0');
-
-    final date = '${two(now.year % 100)}${two(now.month)}${two(now.day)}';
-    final suffix = (now.microsecondsSinceEpoch % 10000)
-        .toString()
-        .padLeft(4, '0');
-
-    return 'KS$date-$suffix';
+  CollectionReference<Map<String, dynamic>> get _requests {
+    return _firestore.collection('order_requests');
   }
 
-  // =========================
-  // 1. ĐẶT HÀNG (CHECKOUT)
-  // Lưu đơn + xóa các sản phẩm đã đặt khỏi giỏ trong 1 batch
-  // =========================
+  static String newRequestId() {
+    const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+    final random = Random.secure();
+
+    return List.generate(
+      24,
+      (_) => chars[random.nextInt(chars.length)],
+    ).join();
+  }
+
+  String _messageOf(FirebaseFunctionsException e) {
+    switch (e.code) {
+      case 'unauthenticated':
+        return 'Vui lòng đăng nhập lại.';
+      case 'unavailable':
+      case 'deadline-exceeded':
+        return 'Không kết nối được máy chủ. Vui lòng thử lại.';
+      case 'not-found':
+        return e.message?.isNotEmpty == true
+            ? e.message!
+            : 'Chức năng chưa được triển khai trên máy chủ.';
+      case 'internal':
+      case 'unknown':
+        return 'Máy chủ gặp lỗi. Vui lòng thử lại sau.';
+      default:
+        return e.message ?? 'Đã xảy ra lỗi.';
+    }
+  }
+
+  // Tạo yêu cầu đặt hàng, chưa tạo đơn hàng chính thức.
   Future<String> placeOrder({
     required List<CartItem> items,
     required ShippingAddress address,
     required PaymentMethod paymentMethod,
+    required String requestId,
     Coupon? coupon,
     String note = '',
   }) async {
-    if (items.isEmpty) {
-      throw StateError('Giỏ hàng đang trống');
+    final user = _auth.currentUser;
+
+    if (user == null) {
+      throw StateError('Vui lòng đăng nhập trước khi đặt hàng.');
     }
 
-    final pricing = OrderPricing.calculate(items, coupon: coupon);
-    final now = DateTime.now();
-    final orderRef = _orders.doc();
-    final cartRef = _userDoc.collection('cart');
+    if (items.isEmpty) {
+      throw StateError('Giỏ hàng đang trống.');
+    }
 
-    final fullAddress = [
-      address.streetAddress,
-      address.ward,
-      address.province,
-    ].where((part) => part.trim().isNotEmpty).join(', ');
-
-    // COD: thanh toán khi nhận hàng. Các phương thức còn lại được
-    // mô phỏng là đã thanh toán (chưa kết nối cổng thanh toán thật).
-    final paymentStatus = paymentMethod == PaymentMethod.cod
-        ? PaymentStatus.unpaid
-        : PaymentStatus.paid;
-
-    final batch = _firestore.batch();
-
-    batch.set(orderRef, {
-      'code': _generateCode(now),
-      'items': items
-          .map((item) => OrderItem.fromCartItem(item).toMap())
-          .toList(),
-      'subtotal': pricing.subtotal,
-      'shippingFee': pricing.shippingFee,
-      'discount': pricing.discount,
-      'total': pricing.total,
-      'couponCode': pricing.appliedCoupon?.code,
-      'paymentMethod': paymentMethod.key,
-      'paymentStatus': paymentStatus,
-      'status': OrderStatus.pending.key,
-      'history': [
-        StatusEntry(status: OrderStatus.pending, at: now).toMap(),
-      ],
-      'recipientName': address.fullName,
-      'phoneNumber': address.phoneNumber,
-      'fullAddress': fullAddress,
-      'note': note.trim(),
-      'createdAt': Timestamp.fromDate(now),
-    });
+    if (items.length > 20) {
+      throw StateError('Giỏ hàng vượt quá số lượng sản phẩm cho phép.');
+    }
 
     for (final item in items) {
-      batch.delete(cartRef.doc(item.id));
+      if (item.quantity < 1 || item.quantity > 10) {
+        throw StateError('Số lượng sản phẩm không hợp lệ.');
+      }
     }
 
-    await batch.commit();
+    final requestRef = _requests.doc(requestId);
 
-    return orderRef.id;
+    try {
+      await _firestore.runTransaction((transaction) async {
+        final existing = await transaction.get(requestRef);
+
+        if (existing.exists) {
+          final existingUserId = existing.data()?['userId'];
+
+          if (existingUserId != user.uid) {
+            throw StateError('Mã yêu cầu đã được sử dụng.');
+          }
+
+          // Yêu cầu đã tồn tại của chính người dùng:
+          // không tạo bản ghi trùng khi gửi lại.
+          return;
+        }
+
+        transaction.set(requestRef, {
+          'userId': user.uid,
+          'customerEmail': user.email ?? '',
+          'items': items.map((item) {
+            return {
+              'productId': item.productId,
+              'productCode': item.productCode,
+              'name': item.name,
+              'colorName': item.colorName,
+              'size': item.size,
+              'image': item.image,
+              'estimatedUnitPrice': item.unitPrice,
+              'quantity': item.quantity,
+            };
+          }).toList(),
+          'address': {
+            'fullName': address.fullName,
+            'phoneNumber': address.phoneNumber,
+            'streetAddress': address.streetAddress,
+            'ward': address.ward,
+            'province': address.province,
+          },
+          'paymentMethod': paymentMethod.key,
+          'couponCode': coupon?.code ?? '',
+          'note': note.trim(),
+          'status': 'pending',
+          'createdAt': FieldValue.serverTimestamp(),
+          'reviewedAt': null,
+          'reviewedBy': null,
+          'reviewNote': '',
+          'orderId': null,
+        });
+      });
+
+      return requestId;
+    } on FirebaseException catch (e) {
+      if (e.code == 'permission-denied') {
+        throw StateError(
+          'Bạn không có quyền tạo yêu cầu đặt hàng. '
+          'Vui lòng kiểm tra Firestore Rules.',
+        );
+      }
+
+      throw StateError(e.message ?? 'Không thể gửi yêu cầu đặt hàng.');
+    }
   }
 
-  // =========================
-  // 2. LỊCH SỬ MUA HÀNG (mới nhất trước)
-  // =========================
+  // Theo dõi danh sách yêu cầu đặt hàng của người dùng.
+  Stream<List<Map<String, dynamic>>> watchOrderRequests() {
+    final user = _auth.currentUser;
+
+    if (user == null) {
+      throw StateError('Vui lòng đăng nhập để xem yêu cầu đặt hàng.');
+    }
+
+    return _requests
+        .where('userId', isEqualTo: user.uid)
+        .snapshots()
+        .map((snapshot) {
+      final requests = snapshot.docs.map((doc) {
+        return <String, dynamic>{
+          ...doc.data(),
+          'id': doc.id,
+        };
+      }).toList();
+
+      requests.sort((a, b) {
+        final aTime = a['createdAt'];
+        final bTime = b['createdAt'];
+
+        final aDate = aTime is Timestamp
+            ? aTime.toDate()
+            : DateTime.fromMillisecondsSinceEpoch(0);
+
+        final bDate = bTime is Timestamp
+            ? bTime.toDate()
+            : DateTime.fromMillisecondsSinceEpoch(0);
+
+        return bDate.compareTo(aDate);
+      });
+
+      return requests;
+    });
+  }
+
+  // Theo dõi chi tiết một yêu cầu đặt hàng.
+  Stream<Map<String, dynamic>?> watchOrderRequest(String requestId) {
+    final user = _auth.currentUser;
+
+    if (user == null) {
+      throw StateError('Vui lòng đăng nhập để xem yêu cầu đặt hàng.');
+    }
+
+    return _requests.doc(requestId).snapshots().map((snapshot) {
+      if (!snapshot.exists) return null;
+
+      final data = snapshot.data()!;
+
+      if (data['userId'] != user.uid) {
+        return null;
+      }
+
+      return <String, dynamic>{
+        ...data,
+        'id': snapshot.id,
+      };
+    });
+  }
+
+  // Theo dõi danh sách đơn hàng chính thức.
   Stream<List<AppOrder>> watchOrders() {
     return _orders
         .orderBy('createdAt', descending: true)
@@ -119,9 +224,7 @@ class OrderService {
     });
   }
 
-  // =========================
-  // 3. THEO DÕI MỘT ĐƠN HÀNG (trạng thái cập nhật realtime)
-  // =========================
+  // Theo dõi một đơn hàng chính thức.
   Stream<AppOrder?> watchOrder(String orderId) {
     return _orders.doc(orderId).snapshots().map((snapshot) {
       if (!snapshot.exists) return null;
@@ -129,75 +232,18 @@ class OrderService {
     });
   }
 
-  // =========================
-  // 4. HỦY ĐƠN HÀNG (kiểm tra điều kiện bằng dữ liệu mới nhất)
-  // =========================
+  // Hủy đơn hàng cũ - vẫn đang gọi Cloud Function.
+  // Chức năng này chưa hoạt động trên Firebase Spark.
   Future<void> cancelOrder(String orderId, String reason) async {
-    final docRef = _orders.doc(orderId);
-
-    await _firestore.runTransaction((transaction) async {
-      final snapshot = await transaction.get(docRef);
-
-      if (!snapshot.exists) {
-        throw StateError('Không tìm thấy đơn hàng');
-      }
-
-      final order = AppOrder.fromFirestore(snapshot);
-      final blocked = order.cancelBlockedReason;
-
-      if (blocked != null) {
-        throw StateError(blocked);
-      }
-
-      final now = DateTime.now();
-
-      transaction.update(docRef, {
-        'status': OrderStatus.cancelled.key,
-        'cancelReason': reason,
-        'cancelledAt': Timestamp.fromDate(now),
-        // Đơn đã thanh toán online => chờ hoàn tiền
-        if (order.paymentStatus == PaymentStatus.paid)
-          'paymentStatus': PaymentStatus.refunding,
-        'history': FieldValue.arrayUnion([
-          StatusEntry(status: OrderStatus.cancelled, at: now).toMap(),
-        ]),
-      });
-    });
-  }
-
-  // =========================
-  // 5. (DEMO) CHUYỂN SANG TRẠNG THÁI TIẾP THEO
-  // Thực tế bước này do phía cửa hàng / quản trị thực hiện.
-  // =========================
-  Future<void> advanceStatus(String orderId) async {
-    final docRef = _orders.doc(orderId);
-
-    await _firestore.runTransaction((transaction) async {
-      final snapshot = await transaction.get(docRef);
-
-      if (!snapshot.exists) {
-        throw StateError('Không tìm thấy đơn hàng');
-      }
-
-      final order = AppOrder.fromFirestore(snapshot);
-      final next = order.status.next;
-
-      if (next == null) {
-        throw StateError('Đơn hàng không thể chuyển trạng thái nữa');
-      }
-
-      final now = DateTime.now();
-
-      transaction.update(docRef, {
-        'status': next.key,
-        // COD: thu tiền khi giao thành công
-        if (next == OrderStatus.delivered &&
-            order.paymentMethod == PaymentMethod.cod)
-          'paymentStatus': PaymentStatus.paid,
-        'history': FieldValue.arrayUnion([
-          StatusEntry(status: next, at: now).toMap(),
-        ]),
-      });
-    });
+    try {
+      await _functions.httpsCallable('cancelOrder').call(
+        <String, dynamic>{
+          'orderId': orderId,
+          'reason': reason,
+        },
+      );
+    } on FirebaseFunctionsException catch (e) {
+      throw StateError(_messageOf(e));
+    }
   }
 }

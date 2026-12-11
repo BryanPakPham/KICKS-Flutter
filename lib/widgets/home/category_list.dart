@@ -1,6 +1,8 @@
 
 import 'package:flutter/material.dart';
 
+import '../../utils/category_label.dart';
+
 class CategoryList extends StatelessWidget {
   final List<String> categories;
   final String selectedCategory;
@@ -26,7 +28,7 @@ class CategoryList extends StatelessWidget {
           return Padding(
             padding: const EdgeInsets.only(right: 10),
             child: ChoiceChip(
-              label: Text(category),
+              label: Text(categoryLabel(category)),
               selected: selectedCategory == category,
               selectedColor: Colors.black,
               backgroundColor: Colors.grey.shade100,

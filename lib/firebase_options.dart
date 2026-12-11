@@ -33,7 +33,9 @@ class DefaultFirebaseOptions {
           'you can reconfigure this by running the FlutterFire CLI again.',
         );
       case TargetPlatform.windows:
-        return windows;
+        throw UnsupportedError(
+          'DefaultFirebaseOptions have not been configured for Windows.',
+        );
       case TargetPlatform.linux:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for linux - '
@@ -47,30 +49,19 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyBditBTGV4SL2wcDxFxfL0hvHApOG_T43k',
-    appId: '1:186364340975:web:7056f56e48a8d24867c91a',
-    messagingSenderId: '186364340975',
-    projectId: 'kicks-flutter-dev',
-    authDomain: 'kicks-flutter-dev.firebaseapp.com',
-    storageBucket: 'kicks-flutter-dev.firebasestorage.app',
-    measurementId: 'G-VBTYZJB4T0',
+    apiKey: 'AIzaSyD20TKVqcG7M-zp0GQCRD0CFpHAeqbyprQ',
+    appId: '1:895144718394:web:caff19e5be1335d7550503',
+    messagingSenderId: '895144718394',
+    projectId: 'kicks-flutter',
+    authDomain: 'kicks-flutter.firebaseapp.com',
+    storageBucket: 'kicks-flutter.firebasestorage.app',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyCFHbyhBxZC8cFNwL7HgoprJROpNogwM5w',
-    appId: '1:186364340975:android:bdb4b5b8ead796a267c91a',
-    messagingSenderId: '186364340975',
-    projectId: 'kicks-flutter-dev',
-    storageBucket: 'kicks-flutter-dev.firebasestorage.app',
-  );
-
-  static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyBditBTGV4SL2wcDxFxfL0hvHApOG_T43k',
-    appId: '1:186364340975:web:8c22a8a8fe574c9267c91a',
-    messagingSenderId: '186364340975',
-    projectId: 'kicks-flutter-dev',
-    authDomain: 'kicks-flutter-dev.firebaseapp.com',
-    storageBucket: 'kicks-flutter-dev.firebasestorage.app',
-    measurementId: 'G-EEM3VQD0ET',
+    apiKey: 'AIzaSyDMmPdoAvyTqn6IMO5JW2D7ItCUySaoLdw',
+    appId: '1:895144718394:android:6ca53a60b0a6617d550503',
+    messagingSenderId: '895144718394',
+    projectId: 'kicks-flutter',
+    storageBucket: 'kicks-flutter.firebasestorage.app',
   );
 }

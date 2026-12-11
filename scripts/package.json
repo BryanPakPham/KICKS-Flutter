@@ -1,0 +1,13 @@
+{
+  "name": "kicks-scripts",
+  "private": true,
+  "description": "Script quản trị KICKS: seed dữ liệu, tạo Super Admin, migrate dữ liệu cũ",
+  "scripts": {
+    "seed": "node seed-firestore.js",
+    "super-admin": "node create-super-admin.js",
+    "migrate": "node migrate-legacy.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  }
+}

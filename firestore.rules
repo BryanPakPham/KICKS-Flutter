@@ -1,0 +1,521 @@
+
+rules_version = '2';
+
+// =====================================================================
+// KICKS - FIRESTORE SECURITY RULES
+//
+// Vai trò lấy từ Custom Claims (request.auth.token.role):
+//   (không có) = customer | admin | super_admin
+//
+// Vai trò chỉ do Cloud Functions / script tin cậy cấp.
+// Client không tự sửa được.
+//
+// NGUYÊN TẮC:
+// - Khách chỉ ghi dữ liệu cá nhân và yêu cầu đặt hàng của chính mình.
+// - Chỉ nhân viên hợp lệ mới được duyệt yêu cầu, tạo đơn chính thức,
+//   cập nhật tồn kho và lượt sử dụng coupon.
+// - Giữ xác thực nhân viên hai lớp:
+//   Custom Claims + users/{uid}.
+// =====================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------------- HÀM DÙNG CHUNG ----------------
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function claimRole() {
+      return request.auth.token.get('role', 'customer');
+    }
+
+    function hasStaffClaim() {
+      return signedIn()
+        && claimRole() in ['admin', 'super_admin']
+        && request.auth.token.get('active', true) != false;
+    }
+
+    // Nhân viên phải hợp lệ ở cả Custom Claims và Firestore.
+    function isStaff() {
+      return hasStaffClaim()
+        && get(
+          /databases/$(database)/documents/users/$(request.auth.uid)
+        ).data.get('role', '') == claimRole()
+        && get(
+          /databases/$(database)/documents/users/$(request.auth.uid)
+        ).data.get('isActive', true) != false;
+    }
+
+    function isSuperAdmin() {
+      return isStaff() && claimRole() == 'super_admin';
+    }
+
+    // ---------------- NGƯỜI DÙNG ----------------
+
+    match /users/{userId} {
+
+      allow get: if isOwner(userId) || isStaff();
+
+      // Chỉ nhân viên được liệt kê toàn bộ người dùng.
+      allow list: if isStaff();
+
+      // Khách tạo hồ sơ, không được gửi role / isActive.
+      allow create: if isOwner(userId)
+        && request.resource.data.keys().hasOnly([
+          'fullName',
+          'email',
+          'phoneNumber',
+          'createdAt',
+          'updatedAt'
+        ]);
+
+      // Khách chỉ sửa họ tên, số điện thoại.
+      allow update: if isOwner(userId)
+        && request.resource.data.diff(resource.data)
+             .affectedKeys()
+             .hasOnly([
+               'fullName',
+               'phoneNumber',
+               'updatedAt'
+             ]);
+
+      allow delete: if false;
+
+      // Địa chỉ.
+      match /addresses/{addressId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // Wishlist.
+      match /wishlist/{productId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // Giỏ hàng.
+      match /cart/{itemId} {
+        allow read, write: if isOwner(userId);
+      }
+
+      // ---------------- ĐƠN HÀNG CHÍNH THỨC ----------------
+
+      match /orders/{orderId} {
+
+        // Chủ tài khoản xem đơn của mình.
+        // Nhân viên xem để quản lý.
+        allow read: if isOwner(userId) || isStaff();
+
+        // Chỉ nhân viên hợp lệ được tạo đơn chính thức.
+        allow create: if isStaff()
+          && request.resource.data.userId == userId
+          && request.resource.data.requestId == orderId
+          && request.resource.data.status == 'pending'
+          && request.resource.data.paymentStatus == 'unpaid';
+
+        // Chưa mở cập nhật và xóa đơn ở bước này.
+        // Chỉ nhân viên hợp lệ được chuyển trạng thái theo đúng quy trình.
+
+        allow update: if isStaff()
+          && resource.data.userId == userId
+          && request.resource.data.diff(resource.data)
+              .affectedKeys()
+              .hasOnly([
+                'status',
+                'history',
+                'updatedAt',
+                'paymentStatus',
+                'cancelReason',
+                'cancelledAt',
+                'cancelledBy',
+                'stockRestored'
+              ])
+          && resource.data.history is list
+          && request.resource.data.history is list
+          && request.resource.data.history.size()
+              == resource.data.history.size() + 1
+          && request.resource.data.history.hasAll(resource.data.history)
+          && request.resource.data.history[resource.data.history.size()]
+              .keys().hasAll(['status', 'at'])
+          && request.resource.data.history[resource.data.history.size()]
+              .keys().hasOnly(['status', 'at'])
+          && request.resource.data.history[resource.data.history.size()].status
+              == request.resource.data.status
+          && request.resource.data.history[resource.data.history.size()].at
+              is timestamp
+          && request.resource.data.updatedAt == request.time
+          && (
+            // Chuyển trạng thái thông thường.
+            (
+              (
+                (resource.data.status == 'pending'
+                  && request.resource.data.status == 'confirmed')
+                ||
+                (resource.data.status == 'confirmed'
+                  && request.resource.data.status == 'shipping')
+                ||
+                (resource.data.status == 'shipping'
+                  && request.resource.data.status == 'delivered')
+              )
+              && (
+                (
+                  request.resource.data.status == 'delivered'
+                  && resource.data.paymentMethod == 'cod'
+                  && request.resource.data.paymentStatus == 'paid'
+                )
+                || request.resource.data.paymentStatus
+                    == resource.data.paymentStatus
+              )
+              && request.resource.data.get('cancelReason', null)
+                  == resource.data.get('cancelReason', null)
+              && request.resource.data.get('cancelledAt', null)
+                  == resource.data.get('cancelledAt', null)
+              && request.resource.data.get('cancelledBy', null)
+                  == resource.data.get('cancelledBy', null)
+              && request.resource.data.get('stockRestored', false)
+                  == resource.data.get('stockRestored', false)
+            )
+            ||
+            // Hủy đơn.
+            (
+              resource.data.status in ['pending', 'confirmed', 'shipping']
+              && request.resource.data.status == 'cancelled'
+              && request.resource.data.cancelReason is string
+              && request.resource.data.cancelReason.size() > 0
+              && request.resource.data.cancelReason.size() <= 200
+              && request.resource.data.cancelledAt is timestamp
+              && request.resource.data.cancelledBy == request.auth.uid
+              && (
+                (
+                  resource.data.get('stockDeducted', false) == true
+                  && request.resource.data.get('stockRestored', false) == true
+                )
+                ||
+                (
+                  resource.data.get('stockDeducted', false) != true
+                  && request.resource.data.get('stockRestored', false)
+                      == resource.data.get('stockRestored', false)
+                )
+              )
+              && (
+                (
+                  resource.data.paymentStatus == 'paid'
+                  && request.resource.data.paymentStatus == 'refunding'
+                )
+                ||
+                (
+                  resource.data.paymentStatus != 'paid'
+                  && request.resource.data.paymentStatus
+                      == resource.data.paymentStatus
+                )
+              )
+            )
+          );
+
+
+        // Không cho phép xóa đơn hàng.
+        allow delete: if false;
+      }
+    }
+
+    // Nhân viên xem toàn bộ đơn hàng (collectionGroup).
+    match /{path=**}/orders/{orderId} {
+      allow read: if isStaff();
+    }
+
+    // Nhân viên xem toàn bộ biến thể (collectionGroup).
+    match /{path=**}/variants/{variantId} {
+      allow read: if isStaff();
+    }
+
+    // ---------------- YÊU CẦU ĐẶT HÀNG ----------------
+
+    match /order_requests/{requestId} {
+
+      // Đọc một tài liệu:
+      // - Nhân viên đọc được tất cả.
+      // - Khách được kiểm tra ID chưa tồn tại để tạo yêu cầu mới.
+      // - Khách chỉ đọc được yêu cầu đã tồn tại của mình.
+      allow get: if isStaff()
+        || (
+          signedIn()
+          && (
+            !exists(
+              /databases/$(database)/documents/order_requests/$(requestId)
+            )
+            || resource.data.userId == request.auth.uid
+          )
+        );
+
+      // Truy vấn danh sách:
+      // - Nhân viên đọc được tất cả.
+      // - Khách chỉ truy vấn yêu cầu của chính mình.
+      allow list: if isStaff()
+        || (
+          signedIn()
+          && resource.data.userId == request.auth.uid
+        );
+
+      // Khách chỉ tạo yêu cầu cho chính mình.
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'userId',
+          'customerEmail',
+          'items',
+          'address',
+          'paymentMethod',
+          'couponCode',
+          'note',
+          'status',
+          'createdAt',
+          'reviewedAt',
+          'reviewedBy',
+          'reviewNote',
+          'orderId'
+        ])
+        && request.resource.data.keys().hasAll([
+          'userId',
+          'items',
+          'address',
+          'paymentMethod',
+          'status',
+          'createdAt'
+        ])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0
+        && request.resource.data.items.size() <= 20
+        && request.resource.data.address is map
+        && request.resource.data.paymentMethod
+             in ['cod', 'bank_transfer', 'e_wallet']
+        && request.resource.data.createdAt == request.time;
+
+      // Chỉ nhân viên được duyệt hoặc từ chối.
+      allow update: if isStaff()
+        && request.resource.data.diff(resource.data)
+             .affectedKeys()
+             .hasOnly([
+               'status',
+               'reviewedAt',
+               'reviewedBy',
+               'reviewNote',
+               'orderId'
+             ])
+        && resource.data.status == 'pending'
+        && request.resource.data.status in [
+          'approved',
+          'rejected'
+        ]
+        && request.resource.data.reviewedBy == request.auth.uid
+        && request.resource.data.reviewedAt is timestamp
+        && request.resource.data.reviewNote is string
+        && (
+          (
+            request.resource.data.status == 'approved'
+            && request.resource.data.orderId == requestId
+          )
+          ||
+          (
+            request.resource.data.status == 'rejected'
+            && request.resource.data.orderId == null
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    // ---------------- SẢN PHẨM ----------------
+
+    // Khách chỉ đọc sản phẩm đang kinh doanh.
+    // Query của khách cần lọc isActive == true.
+    match /products/{productId} {
+      allow read: if resource.data.get('isActive', false) == true || isStaff();
+
+      allow create: if isStaff()
+        && request.resource.data.keys().hasAll([
+          'id','productCode','name','price','colors','categories',
+          'isActive','createdAt','updatedAt','updatedBy'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'id','productCode','name','slug','brand','price','description',
+          'categories','colors','isActive','createdAt','updatedAt','updatedBy'
+        ])
+        && request.resource.data.id is int
+        && request.resource.data.id > 0
+        && request.resource.data.productCode is string
+        && request.resource.data.productCode.matches('^[A-Za-z0-9._-]{2,40}$')
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 200
+        && request.resource.data.price is int
+        && request.resource.data.price >= 0
+        && request.resource.data.price <= 1000000000
+        && request.resource.data.colors is list
+        && request.resource.data.colors.size() > 0
+        && request.resource.data.colors.size() <= 12
+        && request.resource.data.categories is list
+        && request.resource.data.isActive is bool
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.updatedBy == request.auth.uid;
+
+      allow update: if isStaff()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'productCode','name','slug','brand','price','description',
+          'categories','colors','isActive','updatedAt','updatedBy'
+        ])
+        && request.resource.data.id == resource.data.id
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.price is int
+        && request.resource.data.price >= 0
+        && request.resource.data.price <= 1000000000
+        && request.resource.data.colors is list
+        && request.resource.data.colors.size() > 0
+        && request.resource.data.categories is list
+        && request.resource.data.isActive is bool
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.updatedBy == request.auth.uid;
+
+      allow delete: if false;
+
+      match /variants/{variantId} {
+        allow read: if isStaff() || get(
+          /databases/$(database)/documents/products/$(productId)
+        ).data.get('isActive', false) == true;
+
+        allow create: if isStaff()
+          && request.resource.data.keys().hasAll([
+            'color','size','stock','sku','updatedAt','updatedBy'
+          ])
+          && request.resource.data.keys().hasOnly([
+            'color','size','stock','sku','updatedAt','updatedBy'
+          ])
+          && request.resource.data.color is string
+          && request.resource.data.size is string
+          && request.resource.data.sku is string
+          && request.resource.data.stock is int
+          && request.resource.data.stock >= 0
+          && request.resource.data.stock <= 1000000
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.updatedBy == request.auth.uid;
+
+        allow update: if isStaff()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'color','size','stock','sku','updatedAt','updatedBy'
+          ])
+          && request.resource.data.stock is int
+          && request.resource.data.stock >= 0
+          && request.resource.data.stock <= 1000000
+          && request.resource.data.updatedAt == request.time
+          && (request.resource.data.get('updatedBy', request.auth.uid)
+              == request.auth.uid ||
+              request.resource.data.get('updatedBy', '') == resource.data.get('updatedBy', ''));
+
+        allow delete: if isStaff();
+      }
+    }
+
+    // ---------------- DANH MỤC ----------------
+
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow create, update: if isStaff()
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 60
+        && request.resource.data.name != 'All Shoes'
+        && request.resource.data.sortOrder is int
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.updatedBy == request.auth.uid
+        && (!exists(/databases/$(database)/documents/categories/$(categoryId))
+          || resource.data.name != 'All Shoes');
+      allow delete: if isStaff() && resource.data.name != 'All Shoes';
+    }
+
+    // ---------------- MÃ GIẢM GIÁ ----------------
+
+    match /coupons/{couponId} {
+
+      allow read: if isStaff()
+        || (
+          signedIn()
+          && resource.data.get('isActive', false) == true
+        );
+
+      allow create: if isStaff()
+        && request.resource.data.code == couponId
+        && request.resource.data.usedCount == 0
+        && request.resource.data.isActive is bool
+        && request.resource.data.discountType in ['percent','fixed','freeShipping']
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.updatedBy == request.auth.uid;
+
+      // Thay đổi thông tin coupon; KHÔNG cho sửa usedCount theo lối này.
+      allow update: if isStaff()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'description','discountType','discountValue','minimumOrder',
+          'maximumDiscount','usageLimit','startAt','expiresAt','isActive',
+          'updatedAt','updatedBy'
+        ])
+        && request.resource.data.code == resource.data.code
+        && request.resource.data.usedCount == resource.data.usedCount
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.updatedBy == request.auth.uid;
+
+      // Chỉ nhân viên được tăng usedCount đúng một lượt.
+      allow update: if isStaff()
+        && request.resource.data.diff(resource.data)
+            .affectedKeys()
+            .hasOnly(['usedCount'])
+        && request.resource.data.usedCount is int
+        && request.resource.data.usedCount >= 0
+        && (
+          request.resource.data.usedCount == resource.data.usedCount + 1
+          ||
+          (
+            resource.data.usedCount > 0
+            && request.resource.data.usedCount == resource.data.usedCount - 1
+          )
+        );
+
+      allow create, delete: if false;
+    }
+
+    // ---------------- NHẬT KÝ QUẢN TRỊ ----------------
+
+    match /audit_logs/{logId} {
+      allow read: if isSuperAdmin();
+      allow write: if false;
+    }
+
+    // ---------------- BỘ ĐẾM NỘI BỘ ----------------
+
+    match /meta/{docId} {
+      allow get: if isStaff() && docId == 'counters';
+      allow list: if false;
+      allow create: if isStaff() && docId == 'counters'
+        && request.resource.data.keys().hasOnly(['products'])
+        && request.resource.data.products is int
+        && request.resource.data.products > 0;
+      allow update: if isStaff() && docId == 'counters'
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['products'])
+        && request.resource.data.products is int
+        && request.resource.data.products > resource.data.get('products', 0);
+      allow delete: if false;
+    }
+
+    // ---------------- TỪ CHỐI MẶC ĐỊNH ----------------
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

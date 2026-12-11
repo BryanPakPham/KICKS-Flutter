@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../utils/color_label.dart';
+import '../widgets/app_image.dart';
 
 import '../Models/address.dart';
 import '../Models/cart_item.dart';
@@ -9,7 +11,7 @@ import '../services/order_service.dart';
 import '../utils/format.dart';
 import '../utils/pricing.dart';
 import 'address_form_screen.dart';
-import 'order_detail_screen.dart';
+import 'order_request_detail_screen.dart';
 
 class CheckoutScreen extends StatefulWidget {
   final List<CartItem> items;
@@ -35,6 +37,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   String? _selectedAddressId;
   PaymentMethod _paymentMethod = PaymentMethod.cod;
   bool _isPlacing = false;
+
+  // Mã yêu cầu cố định cho lần thanh toán này (chống tạo đơn trùng)
+  final String _requestId = OrderService.newRequestId();
 
   @override
   void initState() {
@@ -152,6 +157,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         items: widget.items,
         address: address,
         paymentMethod: _paymentMethod,
+        requestId: _requestId,
         coupon: widget.coupon,
         note: _noteController.text,
       );
@@ -162,16 +168,27 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (_) => OrderDetailScreen(
-            orderId: orderId,
-            justPlaced: true,
+          builder: (_) => OrderRequestDetailScreen(
+            requestId: orderId,
           ),
         ),
       );
-    } catch (e) {
+    } on StateError catch (e) {
       if (!mounted) return;
       setState(() => _isPlacing = false);
-      _showMessage('Đặt hàng thất bại. Vui lòng thử lại.');
+      // Thông báo từ máy chủ, ví dụ: hết hàng, mã giảm giá hết hạn...
+      _showMessage(e.message);
+    } catch (e, stackTrace) {
+      debugPrint('========== PLACE ORDER ERROR ==========');
+      debugPrint('Error: $e');
+      debugPrint('Error type: ${e.runtimeType}');
+      debugPrint('StackTrace: $stackTrace');
+      debugPrint('=======================================');
+
+      if (!mounted) return;
+      setState(() => _isPlacing = false);
+
+      _showMessage('Đặt hàng thất bại: $e');
     }
   }
 
@@ -475,7 +492,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     width: 56,
                     height: 56,
                     color: const Color(0xFFF7F7F7),
-                    child: Image.asset(
+                    child: AppImage(
                       item.image,
                       fit: BoxFit.contain,
                       errorBuilder: (context, error, stackTrace) {
@@ -500,7 +517,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           ),
                         ),
                         Text(
-                          '${item.colorName} • Cỡ ${item.size} • x${item.quantity}',
+                          '${colorLabel(item.colorName)} • Size ${item.size} • x${item.quantity}',
                           style: const TextStyle(
                             fontSize: 12,
                             color: Colors.black54,

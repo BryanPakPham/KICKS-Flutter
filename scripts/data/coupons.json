@@ -1,0 +1,32 @@
+[
+  {
+    "code": "KICKS10",
+    "description": "Giảm 10% (tối đa 300.000 ₫) cho đơn từ 1.000.000 ₫",
+    "discountType": "percent",
+    "discountValue": 10.0,
+    "minimumOrder": 1000000.0,
+    "maximumDiscount": 300000.0,
+    "usageLimit": 0,
+    "isActive": true
+  },
+  {
+    "code": "WELCOME50",
+    "description": "Giảm 50.000 ₫ cho đơn từ 500.000 ₫",
+    "discountType": "fixed",
+    "discountValue": 50000.0,
+    "minimumOrder": 500000.0,
+    "maximumDiscount": null,
+    "usageLimit": 0,
+    "isActive": true
+  },
+  {
+    "code": "FREESHIP",
+    "description": "Miễn phí vận chuyển cho đơn từ 500.000 ₫",
+    "discountType": "freeShipping",
+    "discountValue": 0.0,
+    "minimumOrder": 500000.0,
+    "maximumDiscount": null,
+    "usageLimit": 0,
+    "isActive": true
+  }
+]

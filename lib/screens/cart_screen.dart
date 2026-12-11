@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import '../utils/color_label.dart';
+import '../widgets/app_image.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../Models/cart_item.dart';
 import '../Models/coupon.dart';
-import '../data/coupon_data.dart';
+import '../services/coupon_service.dart';
 import '../services/auth_service.dart';
 import '../services/cart_service.dart';
 import '../utils/format.dart';
@@ -20,6 +22,7 @@ class CartScreen extends StatefulWidget {
 
 class _CartScreenState extends State<CartScreen> {
   final CartService _cartService = CartService();
+  final CouponService _couponService = CouponService();
   final TextEditingController _couponController = TextEditingController();
 
   // Giữ stream ổn định theo từng tài khoản
@@ -124,16 +127,20 @@ class _CartScreenState extends State<CartScreen> {
   // =========================
   // ÁP DỤNG / GỠ MÃ GIẢM GIÁ
   // =========================
-  void _applyCoupon(double subtotal) {
+  Future<void> _applyCoupon(double subtotal) async {
     FocusScope.of(context).unfocus();
 
     final input = _couponController.text;
-    final coupon = findCoupon(input);
 
     if (input.trim().isEmpty) {
       setState(() => _couponMessage = 'Vui lòng nhập mã giảm giá');
       return;
     }
+
+    // Mã giảm giá được tra cứu trên Firestore
+    final coupon = await _couponService.findByCode(input);
+
+    if (!mounted) return;
 
     if (coupon == null) {
       setState(() {
@@ -168,7 +175,11 @@ class _CartScreenState extends State<CartScreen> {
   }
 
   // Chọn nhanh từ danh sách mã khả dụng
-  void _showCouponList(double subtotal) {
+  Future<void> _showCouponList(double subtotal) async {
+    final coupons = await _couponService.fetchActiveCoupons();
+
+    if (!mounted) return;
+
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.white,
@@ -191,7 +202,7 @@ class _CartScreenState extends State<CartScreen> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                ...availableCoupons.map((coupon) {
+                ...coupons.map((coupon) {
                   final error = coupon.validate(subtotal);
                   final usable = error == null;
 
@@ -384,7 +395,7 @@ class _CartScreenState extends State<CartScreen> {
               color: Colors.white,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Image.asset(
+            child: AppImage(
               item.image,
               fit: BoxFit.contain,
               errorBuilder: (context, error, stackTrace) {
@@ -431,7 +442,7 @@ class _CartScreenState extends State<CartScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Màu: ${item.colorName}  •  Cỡ: ${item.size}',
+                  'Màu: ${colorLabel(item.colorName)}  •  Size: ${item.size}',
                   style: const TextStyle(
                     fontSize: 13,
                     color: Colors.black54,

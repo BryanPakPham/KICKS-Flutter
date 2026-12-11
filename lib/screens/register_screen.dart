@@ -238,7 +238,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                   // EMAIL
                   const Text(
-                    'Địa chỉ email',
+                    'Email',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -440,7 +440,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   const SizedBox(height: 12),
 
                   const Text(
-                    'KICKS - TỰ TIN THỂ HIỆN PHONG CÁCH',
+                    'KICKS - BƯỚC VÀO PHONG CÁCH CỦA BẠN',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 11,

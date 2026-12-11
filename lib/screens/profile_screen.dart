@@ -124,7 +124,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     const SizedBox(height: 18),
 
                     _infoField(
-                      label: 'Địa chỉ email',
+                      label: 'Email',
                       value: profile.email,
                       icon: Icons.email_outlined,
                     ),

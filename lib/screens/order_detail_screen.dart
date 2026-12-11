@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../utils/color_label.dart';
+import '../widgets/app_image.dart';
 
 import '../Models/order.dart';
 import '../services/order_service.dart';
@@ -31,7 +33,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   // Lý do hủy đơn để người dùng chọn
   static const List<String> _cancelReasons = [
     'Muốn thay đổi địa chỉ giao hàng',
-    'Muốn đổi màu sắc / kích cỡ / sản phẩm',
+    'Muốn đổi màu / size / sản phẩm',
     'Tìm được giá tốt hơn ở nơi khác',
     'Đặt nhầm sản phẩm',
     'Lý do khác',
@@ -144,27 +146,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     } catch (e) {
       if (!mounted) return;
       _showMessage('Không thể hủy đơn hàng. Vui lòng thử lại.');
-    } finally {
-      if (mounted) setState(() => _isBusy = false);
-    }
-  }
-
-  // =========================
-  // (DEMO) CHUYỂN TRẠNG THÁI TIẾP THEO
-  // =========================
-  Future<void> _advance(AppOrder order) async {
-    if (_isBusy) return;
-
-    setState(() => _isBusy = true);
-
-    try {
-      await _orderService.advanceStatus(order.id);
-    } on StateError catch (e) {
-      if (!mounted) return;
-      _showMessage(e.message);
-    } catch (e) {
-      if (!mounted) return;
-      _showMessage('Không thể cập nhật trạng thái.');
     } finally {
       if (mounted) setState(() => _isBusy = false);
     }
@@ -453,7 +434,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                         width: 60,
                         height: 60,
                         color: const Color(0xFFF7F7F7),
-                        child: Image.asset(
+                        child: AppImage(
                           item.image,
                           fit: BoxFit.contain,
                           errorBuilder: (context, error, stackTrace) {
@@ -478,7 +459,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                               ),
                             ),
                             Text(
-                              '${item.colorName} • Cỡ ${item.size} • x${item.quantity}',
+                              '${colorLabel(item.colorName)} • Size ${item.size} • x${item.quantity}',
                               style: const TextStyle(
                                 fontSize: 12,
                                 color: Colors.black54,
@@ -589,17 +570,14 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   }
 
   // =========================
-  // NÚT HÀNH ĐỘNG (HỦY ĐƠN / DEMO)
+  // NÚT HÀNH ĐỘNG (HỦY ĐƠN)
   // =========================
   Widget _buildActions(AppOrder order) {
-    final next = order.status.next;
     final blockedReason = order.cancelBlockedReason;
     final showCancelInfo =
         order.status != OrderStatus.cancelled && blockedReason != null;
 
-    final showDemo = kEnableDemoOrderControls && next != null;
-
-    if (order.status == OrderStatus.cancelled && !showDemo) {
+    if (order.status == OrderStatus.cancelled) {
       return const SizedBox.shrink();
     }
 
@@ -637,7 +615,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 4),
                 child: Text(
-                  blockedReason!,
+                  blockedReason,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 12,
@@ -645,20 +623,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   ),
                 ),
               ),
-            if (showDemo) ...[
-              const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                height: 44,
-                child: TextButton(
-                  onPressed: _isBusy ? null : () => _advance(order),
-                  child: Text(
-                    '[MÔ PHỎNG] Chuyển sang: ${next!.label}',
-                    style: const TextStyle(color: Colors.black54),
-                  ),
-                ),
-              ),
-            ],
           ],
         ),
       ),

@@ -2,7 +2,8 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
-import '../data/product_data.dart';
+import '../services/product_service.dart';
+import '../services/category_service.dart';
 import '../Models/product.dart';
 import '../services/wishlist_service.dart';
 
@@ -25,7 +26,7 @@ class _HomeScreenState extends State<HomeScreen> {
   // 1. QUẢN LÝ DANH MỤC, TÌM KIẾM, SẮP XẾP
   // ==========================================
 
-  String selectedCategory = 'Tất cả giày';
+  String selectedCategory = 'All Shoes';
   String searchQuery = '';
   String selectedSort = 'Default';
 
@@ -41,6 +42,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
   final Stream<User?> _authStream =
       FirebaseAuth.instance.authStateChanges();
+
+  // Sản phẩm và danh mục lấy từ Firestore (do Admin Web quản lý)
+  Stream<List<Product>> _productsStream =
+      ProductService().watchProducts();
+  final Stream<List<String>> _categoriesStream =
+      CategoryService().watchCategories();
 
   // Giữ stream ổn định khi Home rebuild
   final Map<String, Stream<Set<int>>> _wishlistStreams = {};
@@ -226,13 +233,43 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return StreamBuilder<List<String>>(
+      stream: _categoriesStream,
+      builder: (context, categorySnapshot) {
+        final categories = categorySnapshot.data ??
+            const <String>['All Shoes'];
+
+        return StreamBuilder<List<Product>>(
+          stream: _productsStream,
+          builder: (context, productSnapshot) {
+            return _buildContent(
+              context,
+              products: productSnapshot.data ?? const <Product>[],
+              categories: categories,
+              isLoading: !productSnapshot.hasData &&
+                  !productSnapshot.hasError,
+              hasError: productSnapshot.hasError,
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildContent(
+    BuildContext context, {
+    required List<Product> products,
+    required List<String> categories,
+    required bool isLoading,
+    required bool hasError,
+  }) {
     // Lọc theo danh mục và từ khóa
     final List<MapEntry<int, Product>> filteredProducts =
-        productList.asMap().entries.where((entry) {
+        products.asMap().entries.where((entry) {
       final product = entry.value;
 
       final matchesCategory =
-          selectedCategory == 'Tất cả giày' ||
+          selectedCategory == 'All Shoes' ||
           product.categories.contains(selectedCategory);
 
       final matchesSearch = product.name
@@ -243,12 +280,12 @@ class _HomeScreenState extends State<HomeScreen> {
     }).toList();
 
     // Sắp xếp theo giá
-    if (selectedSort == 'Thấp đến cao') {
+    if (selectedSort == 'Low to High') {
       filteredProducts.sort(
         (a, b) =>
             a.value.price.compareTo(b.value.price),
       );
-    } else if (selectedSort == 'Cao đến thấp') {
+    } else if (selectedSort == 'High to Low') {
       filteredProducts.sort(
         (a, b) =>
             b.value.price.compareTo(a.value.price),
@@ -281,7 +318,7 @@ class _HomeScreenState extends State<HomeScreen> {
               // ==============================
 
               const Text(
-                'DANH MỤC SẢN PHẨM',
+                'DANH MỤC',
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
@@ -291,7 +328,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 15),
 
               CategoryList(
-                categories: productCategories,
+                categories: categories,
                 selectedCategory: selectedCategory,
                 onCategoryChanged: (category) {
                   setState(() {
@@ -370,11 +407,45 @@ class _HomeScreenState extends State<HomeScreen> {
               // DANH SÁCH SẢN PHẨM + WISHLIST
               // ==============================
 
-              if (filteredProducts.isEmpty)
+              if (isLoading)
                 const Center(
                   child: Padding(
                     padding: EdgeInsets.all(30),
-                    child: Text('Không tìm thấy sản phẩm nào'),
+                    child: CircularProgressIndicator(
+                      color: Colors.black,
+                    ),
+                  ),
+                )
+              else if (hasError)
+                Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(30),
+                    child: Column(
+                      children: [
+                        const Text(
+                          'Không thể tải sản phẩm. '
+                          'Vui lòng kiểm tra kết nối.',
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 12),
+                        OutlinedButton(
+                          onPressed: () {
+                            setState(() {
+                              _productsStream =
+                                  ProductService().watchProducts();
+                            });
+                          },
+                          child: const Text('THỬ LẠI'),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              else if (filteredProducts.isEmpty)
+                const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(30),
+                    child: Text('Không tìm thấy sản phẩm'),
                   ),
                 )
               else

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../utils/color_label.dart';
+import '../widgets/app_image.dart';
 
 import '../Models/order.dart';
 import '../services/order_service.dart';
@@ -167,7 +169,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                     width: 64,
                     height: 64,
                     color: Colors.white,
-                    child: Image.asset(
+                    child: AppImage(
                       first.image,
                       fit: BoxFit.contain,
                       errorBuilder: (context, error, stackTrace) {
@@ -192,7 +194,7 @@ class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
                           ),
                         ),
                         Text(
-                          '${first.colorName} • Cỡ ${first.size} • x${first.quantity}',
+                          '${colorLabel(first.colorName)} • Size ${first.size} • x${first.quantity}',
                           style: const TextStyle(
                             fontSize: 12,
                             color: Colors.black54,

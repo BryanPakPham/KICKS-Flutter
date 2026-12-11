@@ -1,0 +1,7 @@
+KICKS - Đồng bộ hiển thị danh mục bằng tiếng Việt (Customer + Admin)
+Chép đè các file vào thư mục gốc F:\KICKS-Flutter-Spark.
+Chỉ đổi nhãn trên UI, KHÔNG đổi khóa danh mục trong Firestore.
+Không cần chạy Firebase deploy hoặc sửa Security Rules.
+Từ thư mục admin chạy: flutter analyze; flutter run -d chrome
+Từ thư mục gốc chạy: flutter run -d chrome
+Chú ý: danh mục mới do Admin tạo nên nhập tên tiếng Việt; danh mục chưa có bản dịch được hiển thị nguyên tên.
